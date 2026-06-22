@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Butterfly Wok – Kitchen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d0f0c;--surface:#181a16;--surface2:#1f221c;--border:#2a2e25;
+    --green:#7AB648;--amber:#d4a017;--red:#c0392b;--text:#e8ead4;--text-dim:#7a8068;
+    --radius:10px;--font-lat:'Inter',sans-serif;--font-kh:'Noto Sans Khmer',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:var(--font-lat);min-height:100vh;}
+
+  header{background:var(--surface);border-bottom:2px solid var(--green);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+  .header-left{display:flex;align-items:center;gap:10px;}
+  .header-title{font-size:16px;font-weight:700;}
+  .header-kh{font-family:var(--font-kh);font-size:13px;color:var(--text-dim);}
+  .live-dot{width:8px;height:8px;background:var(--green);border-radius:50%;animation:blink 2s ease infinite;}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+  .header-time{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;}
+  .sound-btn{background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text-dim);cursor:pointer;font-size:18px;padding:4px 8px;}
+
+  .conn-banner{display:none;background:var(--red);color:#fff;font-size:13px;font-weight:600;padding:10px 20px;text-align:center;}
+  .conn-banner.show{display:block;}
+
+  .stats{display:flex;border-bottom:1px solid var(--border);}
+  .stat{flex:1;padding:10px 16px;border-right:1px solid var(--border);text-align:center;}
+  .stat:last-child{border-right:none;}
+  .stat-num{font-size:22px;font-weight:700;}
+  .stat-label{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.8px;margin-top:1px;}
+  .stat.pending .stat-num{color:var(--amber);}
+  .stat.done    .stat-num{color:var(--green);}
+
+  .advance-section{padding:12px 16px 4px;border-bottom:1px solid var(--border);display:none;}
+  .advance-title{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--amber);margin-bottom:10px;}
+  .advance-badge{background:rgba(212,160,23,.15);border-radius:5px;color:var(--amber);font-size:11px;font-weight:700;padding:2px 8px;margin-left:6px;}
+  .advance-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;padding-bottom:14px;}
+
+  .orders{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;padding:16px;}
+
+  /* CARD */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+  .card.pending  {border-left:4px solid var(--amber);}
+  .card.confirmed{border-left:4px solid var(--green);opacity:.65;}
+  .card.advance  {border-left:4px solid var(--amber);}
+  .card.rejected {border-left:4px solid var(--red);opacity:.5;}
+
+  .card-header{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid var(--border);background:var(--surface2);}
+  .order-id{font-size:13px;font-weight:700;letter-spacing:.5px;}
+  .order-time{font-size:11px;color:var(--text-dim);}
+  .status-badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:.6px;}
+  .status-badge.pending  {background:rgba(212,160,23,.15);color:var(--amber);}
+  .status-badge.confirmed{background:rgba(122,182,72,.15);color:var(--green);}
+  .status-badge.advance  {background:rgba(212,160,23,.15);color:var(--amber);}
+  .status-badge.rejected {background:rgba(192,57,43,.15);color:var(--red);}
+
+  /* customer name — kept Latin but styled clearly */
+  .card-customer{padding:10px 14px 4px;font-size:14px;font-weight:700;letter-spacing:.3px;}
+  .requested-pickup{padding:3px 14px 6px;font-size:11px;color:var(--text-dim);display:flex;align-items:center;gap:6px;}
+  .requested-val{background:rgba(212,160,23,.15);border-radius:5px;color:var(--amber);font-weight:700;font-size:12px;padding:2px 8px;}
+
+  /* ITEMS — full Khmer */
+  .card-items{padding:0 14px 8px;}
+  .order-item{display:flex;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--border);gap:8px;}
+  .order-item:last-child{border-bottom:none;}
+  .item-qty{background:var(--green);color:#000;border-radius:5px;font-size:13px;font-weight:700;padding:3px 7px;min-width:28px;text-align:center;flex-shrink:0;margin-top:3px;}
+  .item-names{flex:1;}
+  .item-kh{font-family:var(--font-kh);font-size:16px;font-weight:600;line-height:1.4;}
+  .item-opts-kh{font-family:var(--font-kh);font-size:13px;color:var(--amber);margin-top:2px;}
+  .item-de{font-size:10px;color:var(--text-dim);margin-top:1px;}
+  .item-line-total{font-size:12px;color:var(--text-dim);white-space:nowrap;padding-top:4px;}
+
+  .card-total{display:flex;justify-content:space-between;padding:8px 14px;border-top:1px solid var(--border);font-size:13px;font-weight:700;}
+  .card-total .kh{font-family:var(--font-kh);font-weight:400;font-size:12px;color:var(--text-dim);}
+
+  /* ACTION PANEL — split hour:min + confirm + reject */
+  .action-panel{padding:10px 14px 14px;border-top:1px solid var(--border);display:flex;gap:6px;align-items:center;}
+  .time-row-k{display:flex;align-items:center;gap:4px;flex:1;}
+  .k-sel{background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--font-lat);font-size:14px;font-weight:600;padding:9px 6px;outline:none;cursor:pointer;appearance:none;text-align:center;flex:1;}
+  .k-sel:focus{border-color:var(--green);}
+  .k-colon{font-size:18px;font-weight:700;color:var(--text-dim);}
+  .confirm-btn{background:var(--green);border:none;border-radius:8px;color:#fff;cursor:pointer;font-size:18px;padding:9px 12px;flex-shrink:0;}
+  .reject-btn{background:transparent;border:1.5px solid var(--border);border-radius:8px;color:var(--text-dim);cursor:pointer;font-size:18px;padding:9px 10px;flex-shrink:0;transition:all .2s;}
+  .reject-btn.armed{border-color:var(--red);color:var(--red);background:rgba(192,57,43,.1);}
+
+  .pickup-confirmed{padding:8px 14px 14px;border-top:1px solid var(--border);display:flex;align-items:center;gap:8px;font-size:13px;}
+  .pickup-time-val{background:rgba(122,182,72,.15);border-radius:6px;color:var(--green);font-weight:700;padding:4px 10px;font-family:var(--font-kh);}
+  .rejected-label{padding:8px 14px 14px;border-top:1px solid var(--border);font-size:12px;color:var(--red);}
+
+  /* ARCHIVE BUTTON */
+  .archive-btn{background:transparent;border:none;color:var(--text-dim);cursor:pointer;font-size:11px;padding:4px 8px;border-radius:6px;margin-left:auto;white-space:nowrap;}
+  .archive-btn:hover{background:var(--surface2);color:var(--text);}
+
+  /* COLLAPSED STRIP */
+  .card-strip{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    display:flex;align-items:center;padding:9px 14px;gap:10px;cursor:pointer;
+    transition:background .15s;
+  }
+  .card-strip:hover{background:var(--surface2);}
+  .card-strip.confirmed-strip{border-left:4px solid var(--green);}
+  .card-strip.rejected-strip {border-left:4px solid var(--red);}
+  .strip-id{font-size:12px;font-weight:700;letter-spacing:.5px;color:var(--text-dim);}
+  .strip-customer{font-size:13px;font-weight:600;flex:1;}
+  .strip-time{font-size:13px;font-weight:700;color:var(--green);white-space:nowrap;}
+  .strip-time.rejected{color:var(--red);}
+  .strip-expand{font-size:14px;color:var(--text-dim);}
+
+  .empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--text-dim);}
+  .empty-icon{font-size:48px;margin-bottom:12px;}
+  .empty-kh{font-family:var(--font-kh);font-size:16px;margin-top:6px;}
+</style>
+</head>
+<body>
+
+<div class="conn-banner" id="connBanner">⚠ ការតភ្ជាប់ត្រូវបានផ្តាច់ — បញ្ជាក់ WiFi</div>
+
+<header>
+  <div class="header-left">
+    <div class="live-dot" id="liveDot"></div>
+    <div><div class="header-title">Kitchen Display 🦋</div><div class="header-kh">បញ្ជីការបញ្ជាទិញ</div></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <button class="sound-btn" id="soundBtn" onclick="toggleSound()">🔔</button>
+    <div class="header-time" id="clock">--:--</div>
+  </div>
+</header>
+
+<div class="stats">
+  <div class="stat pending"><div class="stat-num" id="statPending">0</div><div class="stat-label">រង់ចាំ</div></div>
+  <div class="stat done">  <div class="stat-num" id="statDone">0</div>   <div class="stat-label">បានបញ្ជាក់</div></div>
+  <div class="stat">       <div class="stat-num" id="statTotal">0</div>  <div class="stat-label">ថ្ងៃនេះ</div></div>
+  <div class="stat">       <div class="stat-num" id="statRevenue">0 €</div><div class="stat-label">ចំណូល</div></div>
+</div>
+
+<div class="advance-section" id="advanceSection">
+  <div class="advance-title">📋 ការបញ្ជាទិញទុកជាមុនសម្រាប់ថ្ងៃស្អែក <span class="advance-badge" id="advanceCount">0</span></div>
+  <div class="advance-grid" id="advanceGrid"></div>
+</div>
+
+<div class="orders" id="ordersGrid"></div>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwpIVLTV30r2DoE10m43vzjnn8r5_MhzvwQDH0wx9gi_T0VcqSXrPy7-Rami8nl6Oi5/exec";
+const POLL_MS = 8000;
+
+// ── OPENING HOURS (kitchen: 5-min resolution, last slot 18:00) ──
+const OPENING_HOURS = [
+  [1,11,0,18,0],[2,11,0,18,0],[3,11,0,18,0],[4,11,0,18,0],[5,11,0,18,0],
+  [6,12,0,18,0],
+];
+const SLOT_STEP_KIT = 5;
+
+function getHoursForDay(dayOfWeek){
+  return OPENING_HOURS.filter(([d])=>d===dayOfWeek).map(([,oh,om,ch,cm])=>({open:oh*60+om,close:ch*60+cm}));
+}
+function getAvailableHours(dayOffset){
+  const date=new Date();date.setDate(date.getDate()+dayOffset);
+  const periods=getHoursForDay(date.getDay());
+  const hours=new Set();
+  periods.forEach(({open,close})=>{for(let t=open;t<=close;t+=SLOT_STEP_KIT)hours.add(Math.floor(t/60));});
+  return [...hours].sort((a,b)=>a-b);
+}
+function getAvailableMinutes(dayOffset,hour){
+  const date=new Date();date.setDate(date.getDate()+dayOffset);
+  const periods=getHoursForDay(date.getDay());
+  const mins=new Set();
+  periods.forEach(({open,close})=>{for(let t=open;t<=close;t+=SLOT_STEP_KIT){if(Math.floor(t/60)===hour)mins.add(t%60);}});
+  return [...mins].sort((a,b)=>a-b);
+}
+
+function buildKitchenSelects(selectId_h, selectId_m, dayOffset, preferredTime){
+  const [prefH, prefM] = preferredTime ? preferredTime.split(":").map(Number) : [null, null];
+  const hours = getAvailableHours(dayOffset);
+  const selH  = document.getElementById(selectId_h);
+  const selM  = document.getElementById(selectId_m);
+  const useH  = hours.includes(prefH) ? prefH : hours[0];
+  selH.innerHTML = hours.map(h=>`<option value="${h}" ${h===useH?"selected":""}>${String(h).padStart(2,"0")}</option>`).join("");
+  const mins  = getAvailableMinutes(dayOffset, useH);
+  const useM  = mins.includes(prefM) ? prefM : mins.reduce((a,b)=>Math.abs(b-(prefM||0))<Math.abs(a-(prefM||0))?b:a, mins[0]);
+  selM.innerHTML = mins.map(m=>`<option value="${m}" ${m===useM?"selected":""}>${String(m).padStart(2,"0")}</option>`).join("");
+  // update minutes when hour changes
+  selH.onchange = () => {
+    const h = parseInt(selH.value);
+    const ms = getAvailableMinutes(dayOffset, h);
+    selM.innerHTML = ms.map(m=>`<option value="${m}">${String(m).padStart(2,"0")}</option>`).join("");
+  };
+}
+
+// Khmer UI strings
+const KH = {
+  STATUS: {PENDING:"រង់ចាំ", CONFIRMED:"បានបញ្ជាក់", ADVANCE:"ទុកជាមុន", REJECTED:"បានបដិសេធ"},
+  LABEL_WISH: "តម្រូវការ",
+  LABEL_PICKUP: "ពេលទទួល",
+  LABEL_TOTAL: "សរុប",
+  LABEL_REJECTED: "បានបដិសេធ",
+};
+
+// Demo data
+const todayStr   = new Date().toISOString().split("T")[0];
+const tomorrowStr= new Date(Date.now()+86400000).toISOString().split("T")[0];
+const DEMO_ORDERS=[
+  {orderId:"BW-1132-A3K",tsOrdered:new Date(Date.now()-480000).toISOString(),
+   customer:"Mihai",status:"PENDING",requestedPickup:"12:00",pickupDay:"heute",pickupDate:todayStr,
+   items:[
+     {name_de:"Pad Thai – Hühnchen",name_kh:"ផាដថៃ មាន់",qty:2,price:13.00,opts_kh:"ថៃការី",opts_de:"Thai Curry"},
+     {name_de:"Garnelenbox",name_kh:"ប្រអប់បង្គា",qty:1,price:6.50,opts_kh:"មី · ហ័រស៊ីន",opts_de:"Nudeln · Hoisin"}
+   ],total:32.50,pickupTime:"",tsConfirmed:""},
+  {orderId:"BW-1118-Z9P",tsOrdered:new Date(Date.now()-900000).toISOString(),
+   customer:"Sandra",status:"CONFIRMED",requestedPickup:"12:15",pickupDay:"heute",pickupDate:todayStr,
+   items:[
+     {name_de:"Nasi Goreng",name_kh:"ណាស៊ី គោរ៉ែង",qty:1,price:12.00,opts_kh:"ជូរ-ផ្អែម",opts_de:"Süß-Sauer"},
+     {name_de:"Mini-Frühlingsrollen",name_kh:"រូល봄តូច ៦គ្រាប់",qty:1,price:3.00,opts_kh:"ជូរ-ផ្អែម",opts_de:"Süß-Sauer"}
+   ],total:15.00,pickupTime:"12:15",tsConfirmed:new Date(Date.now()-600000).toISOString()},
+  {orderId:"BW-2030-V4R",tsOrdered:new Date(Date.now()-3600000).toISOString(),
+   customer:"Klaus",status:"PENDING",requestedPickup:"12:30",pickupDay:"morgen",pickupDate:tomorrowStr,
+   items:[
+     {name_de:"Entenbox",name_kh:"ប្រអប់ទា",qty:2,price:7.00,opts_kh:"បាយ · ហ័រស៊ីន",opts_de:"Reis · Hoisin"},
+     {name_de:"Pad Kee Mau – Hühnchen",name_kh:"ផាដគីម៉ៅ មាន់",qty:1,price:13.00,opts_kh:"ការី",opts_de:"Curry"}
+   ],total:27.00,pickupTime:"",tsConfirmed:""},
+];
+
+let orders=[], soundOn=true, knownIds=new Set(), failCount=0;
+let rejectArmed = null;
+// archivedIds: local Set — survives polling, resets on page reload
+const archivedIds = new Set();
+
+function archiveOrder(orderId) {
+  archivedIds.add(orderId);
+  renderOrders();
+}
+function expandOrder(orderId) {
+  archivedIds.delete(orderId);
+  renderOrders();
+}
+
+function updateClock(){const n=new Date();document.getElementById("clock").textContent=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");}
+updateClock();setInterval(updateClock,10000);
+
+function toggleSound(){soundOn=!soundOn;document.getElementById("soundBtn").textContent=soundOn?"🔔":"🔕";}
+function playBeep(){
+  if(!soundOn)return;
+  try{const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    [880,1100].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=f;o.type="sine";g.gain.setValueAtTime(.3,ctx.currentTime+i*.18);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.18+.25);o.start(ctx.currentTime+i*.18);o.stop(ctx.currentTime+i*.18+.3);});
+  }catch(_){}
+}
+
+function markOnline(){failCount=0;document.getElementById("connBanner").classList.remove("show");document.getElementById("liveDot").style.background="var(--green)";}
+function markOffline(){failCount++;if(failCount>=3){document.getElementById("connBanner").classList.add("show");document.getElementById("liveDot").style.background="var(--red)";}}
+
+async function fetchOrders(){
+  if(SCRIPT_URL==="YOUR_APPS_SCRIPT_WEB_APP_URL"){orders=DEMO_ORDERS;renderOrders();return;}
+  try{
+    const res=await fetch(`${SCRIPT_URL}?action=getOrders`);
+    const data=await res.json();markOnline();
+    (data.orders||[]).forEach(o=>{if(o.status==="PENDING"&&!knownIds.has(o.orderId)){playBeep();knownIds.add(o.orderId);}});
+    orders=data.orders||[];renderOrders();
+  }catch(err){markOffline();}
+}
+
+async function confirmOrder(orderId,selectId_h,selectId_m){
+  const h=document.getElementById(selectId_h).value;
+  const m=document.getElementById(selectId_m).value;
+  const pickupTime=`${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`;
+  if(SCRIPT_URL==="YOUR_APPS_SCRIPT_WEB_APP_URL"){
+    const o=orders.find(x=>x.orderId===orderId);if(o){o.status="CONFIRMED";o.pickupTime=pickupTime;}renderOrders();return;
+  }
+  try{
+    const res=await fetch(SCRIPT_URL,{method:"POST",body:JSON.stringify({action:"confirmOrder",orderId,pickupTime})});
+    const data=await res.json();if(data.success)fetchOrders();else alert("Error: "+data.error);
+  }catch{alert("Connection error.");}
+}
+
+function armReject(orderId, btn){
+  // If already armed for this order — execute
+  if(rejectArmed && rejectArmed.orderId===orderId){
+    clearTimeout(rejectArmed.timer);
+    rejectArmed=null;
+    executeReject(orderId);
+    return;
+  }
+  // Disarm any previous
+  if(rejectArmed){
+    const prevBtn=document.getElementById("rb-"+rejectArmed.orderId);
+    if(prevBtn){prevBtn.classList.remove("armed");prevBtn.textContent="✗";}
+    clearTimeout(rejectArmed.timer);
+  }
+  // Arm this one
+  btn.classList.add("armed");
+  btn.textContent="✗ ?";
+  const timer=setTimeout(()=>{
+    btn.classList.remove("armed");btn.textContent="✗";rejectArmed=null;
+  },3000);
+  rejectArmed={orderId,timer};
+}
+
+async function executeReject(orderId){
+  if(SCRIPT_URL==="YOUR_APPS_SCRIPT_WEB_APP_URL"){
+    const o=orders.find(x=>x.orderId===orderId);if(o){o.status="REJECTED";o.rejectReason="បានបដិសេធ";}renderOrders();return;
+  }
+  try{
+    const res=await fetch(SCRIPT_URL,{method:"POST",body:JSON.stringify({action:"rejectOrder",orderId,reason:"បានបដិសេធ"})});
+    const data=await res.json();if(data.success)fetchOrders();else alert("Error: "+data.error);
+  }catch{alert("Connection error.");}
+}
+
+function renderOrders(){
+  const grid=document.getElementById("ordersGrid");
+  const advGrid=document.getElementById("advanceGrid");
+  const advSec=document.getElementById("advanceSection");
+  const todayS=new Date().toISOString().split("T")[0];
+  const tomS=new Date(Date.now()+86400000).toISOString().split("T")[0];
+
+  const todayOrders=orders.filter(o=>!o.pickupDate||o.pickupDate===todayS);
+  const advOrders  =orders.filter(o=>o.pickupDate===tomS);
+
+  const pending  =todayOrders.filter(o=>o.status==="PENDING");
+  const confirmed=todayOrders.filter(o=>o.status==="CONFIRMED");
+  const rejected =todayOrders.filter(o=>o.status==="REJECTED");
+
+  document.getElementById("statPending").textContent=pending.length;
+  document.getElementById("statDone").textContent=confirmed.length;
+  document.getElementById("statTotal").textContent=todayOrders.length;
+  const rev=todayOrders.reduce((s,o)=>s+(parseFloat(o.total)||0),0);
+  document.getElementById("statRevenue").textContent=rev.toFixed(2).replace(".",",")+" €";
+
+  if(advOrders.length>0){
+    advSec.style.display="block";
+    document.getElementById("advanceCount").textContent=advOrders.length;
+    advGrid.innerHTML=advOrders.map(o=>renderCard(o,1)).join("");
+  } else {advSec.style.display="none";}
+
+  if(todayOrders.length===0){
+    grid.innerHTML=`<div class="empty"><div class="empty-icon">🍜</div><div>Noch keine Bestellungen heute</div><div class="empty-kh">មិនទាន់មានការបញ្ជាទិញថ្ងៃនេះ</div></div>`;
+    return;
+  }
+  grid.innerHTML=[...pending,...confirmed,...rejected].map(o=>renderCard(o,0)).join("");
+
+  // rebuild kitchen selects after innerHTML
+  orders.forEach(o=>{
+    if(o.status==="PENDING"){
+      const dayOffset=o.pickupDate===tomS?1:0;
+      buildKitchenSelects(`kh-${o.orderId}`,`km-${o.orderId}`,dayOffset,o.requestedPickup);
+    }
+  });
+}
+
+function renderCard(order, dayOffset){
+  const items=typeof order.items==="string"?JSON.parse(order.items):order.items;
+  const t=new Date(order.tsOrdered);
+  const timeStr=String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0");
+  const elapsed=Math.floor((Date.now()-t)/60000);
+  const elapsedStr=elapsed<60?(elapsed<1?"ទើបតែ":`${elapsed} នាទីមុន`):`${Math.floor(elapsed/60)} ម៉ោងមុន`;
+  const isPending =order.status==="PENDING";
+  const isAdvance =dayOffset===1||order.pickupDay==="morgen";
+  const isRejected=order.status==="REJECTED";
+  const isArchived=archivedIds.has(order.orderId);
+
+  // ── COLLAPSED STRIP (archived confirmed or rejected) ──
+  if(isArchived && !isPending){
+    const stripClass=isRejected?"card-strip rejected-strip":"card-strip confirmed-strip";
+    const timeVal=isRejected?"✗":(order.pickupTime||"—");
+    const timeClass=isRejected?"strip-time rejected":"strip-time";
+    return `<div class="${stripClass}" onclick="expandOrder('${order.orderId}')">
+      <span class="strip-id">${order.orderId}</span>
+      <span class="strip-customer">👤 ${order.customer}</span>
+      <span class="${timeClass}">${timeVal}</span>
+      <span class="strip-expand">▲</span>
+    </div>`;
+  }
+
+  const itemsHtml=items.map(item=>`
+    <div class="order-item">
+      <div class="item-qty">${item.qty}×</div>
+      <div class="item-names">
+        <div class="item-kh">${item.name_kh}</div>
+        ${(item.opts_kh||item.opts_de)?`<div class="item-opts-kh">${item.opts_kh||item.opts_de}</div>`:""}
+        <div class="item-de">${item.name_de}</div>
+      </div>
+      <div class="item-line-total">${(item.price*item.qty).toFixed(2).replace(".",",")} €</div>
+    </div>`).join("");
+
+  const requestedHtml=order.requestedPickup
+    ?`<div class="requested-pickup">${KH.LABEL_WISH}: <span class="requested-val">⏰ ${order.requestedPickup}</span></div>`:"";
+
+  // archive button — shown on confirmed and rejected only
+  const archiveBtn=(!isPending)
+    ?`<button class="archive-btn" onclick="event.stopPropagation();archiveOrder('${order.orderId}')">▼ ${isRejected?"ទុកចោល":"រួចហើយ"}</button>`
+    :"";
+
+  let bottomPanel;
+  if(isPending){
+    bottomPanel=`
+      <div class="action-panel">
+        <div class="time-row-k">
+          <select class="k-sel" id="kh-${order.orderId}"></select>
+          <span class="k-colon">:</span>
+          <select class="k-sel" id="km-${order.orderId}"></select>
+        </div>
+        <button class="confirm-btn" onclick="confirmOrder('${order.orderId}','kh-${order.orderId}','km-${order.orderId}')">✓</button>
+        <button class="reject-btn" id="rb-${order.orderId}" onclick="armReject('${order.orderId}',this)">✗</button>
+      </div>`;
+  } else if(isRejected){
+    bottomPanel=`
+      <div class="rejected-label" style="display:flex;align-items:center;">
+        <span>✗ ${KH.LABEL_REJECTED}</span>
+        ${archiveBtn}
+      </div>`;
+  } else {
+    bottomPanel=`
+      <div class="pickup-confirmed">
+        <span style="color:var(--text-dim);font-size:12px">${KH.LABEL_PICKUP}:</span>
+        <span class="pickup-time-val">${order.pickupTime}</span>
+        ${archiveBtn}
+      </div>`;
+  }
+
+  const cardClass  =isRejected?"card rejected":isAdvance?"card advance":`card ${isPending?"pending":"confirmed"}`;
+  const badgeClass =isRejected?"status-badge rejected":isAdvance?"status-badge advance":`status-badge ${isPending?"pending":"confirmed"}`;
+  const badgeText  =isRejected?KH.STATUS.REJECTED:isAdvance?KH.STATUS.ADVANCE:(isPending?KH.STATUS.PENDING:KH.STATUS.CONFIRMED);
+
+  return `<div class="${cardClass}">
+    <div class="card-header">
+      <div><div class="order-id">${order.orderId}</div><div class="order-time">${timeStr} · ${elapsedStr}</div></div>
+      <span class="${badgeClass}">${badgeText}</span>
+    </div>
+    <div class="card-customer">👤 ${order.customer}</div>
+    ${requestedHtml}
+    <div class="card-items">${itemsHtml}</div>
+    <div class="card-total"><span>${KH.LABEL_TOTAL}</span><span>${(parseFloat(order.total)||0).toFixed(2).replace(".",",")} €</span></div>
+    ${bottomPanel}
+  </div>`;
+}
+
+fetchOrders();
+setInterval(fetchOrders, POLL_MS);
+</script>
+</body>
+</html>

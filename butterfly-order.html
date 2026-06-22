@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Butterfly Wok – Vorbestellen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#111310; --surface:#1c1e1a; --surface2:#252820; --border:#2e3129;
+    --green:#7AB648; --green-dim:#4a7028; --text:#e8ead4; --text-dim:#8a8f78;
+    --red:#c0392b; --amber:#d4a017; --radius:12px;
+    --font-lat:'Inter',sans-serif; --font-kh:'Noto Sans Khmer',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:var(--font-lat);min-height:100vh;padding-bottom:100px;}
+
+  /* HEADER */
+  header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 20px;position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;}
+  .logo{display:flex;align-items:center;gap:10px;}
+  .logo-mark{width:34px;height:34px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;}
+  .logo-text{font-size:16px;font-weight:600;letter-spacing:-.3px;}
+  .logo-sub{font-size:11px;color:var(--text-dim);}
+  .cart-btn{background:var(--green);border:none;border-radius:20px;color:#fff;font-family:var(--font-lat);font-size:13px;font-weight:600;padding:8px 14px;cursor:pointer;display:flex;align-items:center;gap:6px;}
+  .cart-count{background:#fff;color:var(--green);border-radius:10px;padding:1px 6px;font-size:12px;}
+
+  /* TABS */
+  .tabs{display:flex;gap:8px;padding:14px 20px;overflow-x:auto;scrollbar-width:none;}
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{background:var(--surface);border:1px solid var(--border);border-radius:20px;color:var(--text-dim);cursor:pointer;font-family:var(--font-lat);font-size:13px;font-weight:500;padding:7px 14px;white-space:nowrap;}
+  .tab.active{background:var(--green);border-color:var(--green);color:#fff;}
+  .section-title{font-size:11px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--green);padding:4px 20px 10px;}
+
+  /* MENU ITEMS */
+  .item{display:flex;align-items:center;justify-content:space-between;padding:13px 20px;border-bottom:1px solid var(--border);gap:12px;}
+  .item-info{flex:1;}
+  .item-name-de{font-size:14px;font-weight:500;}
+  .item-name-kh{font-family:var(--font-kh);font-size:12px;color:var(--text-dim);margin-top:2px;}
+  .item-price{font-size:14px;font-weight:600;color:var(--green);white-space:nowrap;}
+  .add-btn{background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--green);cursor:pointer;font-size:20px;line-height:1;padding:4px 10px;}
+  .add-btn:hover{background:var(--green-dim);color:#fff;}
+
+  /* OPTIONS SHEET */
+  .opt-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:300;}
+  .opt-overlay.open{display:block;}
+  .opt-sheet{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-radius:20px 20px 0 0;border-top:1px solid var(--border);padding:20px 20px 32px;z-index:301;transform:translateY(100%);transition:transform .3s ease;max-height:85vh;overflow-y:auto;}
+  .opt-sheet.open{transform:translateY(0);}
+  .opt-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px;}
+  .opt-item-name{font-size:16px;font-weight:700;margin-bottom:4px;}
+  .opt-item-kh{font-family:var(--font-kh);font-size:13px;color:var(--text-dim);margin-bottom:20px;}
+  .opt-section-label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim);margin-bottom:8px;}
+  .opt-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;}
+  .opt-chip{background:var(--surface2);border:1.5px solid var(--border);border-radius:20px;color:var(--text);cursor:pointer;font-family:var(--font-lat);font-size:13px;font-weight:500;padding:8px 16px;transition:all .15s;}
+  .opt-chip.sel-sauce{background:var(--green-dim);border-color:var(--green);color:#fff;font-weight:700;}
+  .opt-chip.sel-base{background:rgba(212,160,23,.2);border-color:var(--amber);color:var(--amber);font-weight:700;}
+  .opt-add-btn{width:100%;background:var(--green);border:none;border-radius:var(--radius);color:#fff;font-family:var(--font-lat);font-size:15px;font-weight:700;padding:14px;cursor:pointer;margin-top:4px;}
+  .opt-add-btn:disabled{opacity:.4;cursor:not-allowed;}
+
+  /* CART DRAWER */
+  .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;}
+  .overlay.open{display:block;}
+  .drawer{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);border-radius:20px 20px 0 0;max-height:90vh;overflow-y:auto;padding:20px;z-index:201;transform:translateY(100%);transition:transform .3s ease;}
+  .drawer.open{transform:translateY(0);}
+  .drawer-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px;}
+  .drawer-title{font-size:16px;font-weight:600;margin-bottom:14px;}
+  .cart-item{display:flex;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border);gap:10px;}
+  .cart-item-info{flex:1;}
+  .cart-item-name{font-size:13px;font-weight:500;}
+  .cart-item-kh{font-family:var(--font-kh);font-size:11px;color:var(--text-dim);}
+  .cart-item-opts{font-size:11px;color:var(--amber);margin-top:2px;}
+  .qty-ctrl{display:flex;align-items:center;gap:8px;}
+  .qty-btn{background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);cursor:pointer;font-size:16px;padding:2px 8px;}
+  .qty-num{font-size:14px;font-weight:600;min-width:20px;text-align:center;}
+  .cart-item-price{font-size:13px;font-weight:600;color:var(--green);white-space:nowrap;}
+  .cart-total{display:flex;justify-content:space-between;font-size:15px;font-weight:700;padding:14px 0 6px;}
+  .empty-cart{text-align:center;padding:32px 0;color:var(--text-dim);font-size:14px;}
+
+  /* CHECKOUT */
+  .checkout-section{border-top:1px solid var(--border);padding-top:14px;margin-top:6px;}
+  .checkout-label{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px;display:block;}
+  .checkout-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:var(--font-lat);font-size:14px;padding:11px 14px;outline:none;margin-bottom:10px;transition:border-color .15s;}
+  .checkout-input:focus{border-color:var(--green);}
+  .checkout-input::placeholder{color:var(--text-dim);}
+  .checkout-input.error{border-color:var(--red);}
+
+  /* DATE TOGGLE */
+  .date-toggle{display:flex;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:10px;}
+  .date-btn{flex:1;background:transparent;border:none;color:var(--text-dim);cursor:pointer;font-family:var(--font-lat);font-size:13px;font-weight:500;padding:10px;}
+  .date-btn.active{background:var(--amber);color:#000;font-weight:700;}
+  .date-btn:disabled{opacity:.4;cursor:default;}
+
+  /* HOUR+MIN PICKERS */
+  .time-row{display:flex;gap:8px;margin-bottom:10px;}
+  .time-sel{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:var(--font-lat);font-size:15px;font-weight:600;padding:11px 10px;outline:none;cursor:pointer;appearance:none;text-align:center;}
+  .time-sel:focus{border-color:var(--green);}
+  .time-colon{font-size:22px;font-weight:700;align-self:center;color:var(--text-dim);}
+  .slot-hint{font-size:11px;color:var(--text-dim);margin-top:-6px;margin-bottom:10px;}
+
+  /* SUBMIT */
+  .submit-btn{width:100%;background:var(--green);border:none;border-radius:var(--radius);color:#fff;font-family:var(--font-lat);font-size:15px;font-weight:700;padding:15px;cursor:pointer;margin-top:8px;}
+  .submit-btn:disabled{opacity:.4;cursor:not-allowed;}
+
+  /* FULLSCREEN STATES */
+  .fullscreen{display:none;position:fixed;inset:0;background:var(--bg);z-index:400;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;text-align:center;}
+  .fullscreen.show{display:flex;}
+  .fs-icon{font-size:54px;margin-bottom:18px;}
+  .fs-heading{font-size:22px;font-weight:700;margin-bottom:8px;}
+  .fs-sub{font-size:14px;color:var(--text-dim);line-height:1.7;margin-bottom:22px;}
+  .order-badge{background:var(--surface);border:1px solid var(--border);border-radius:10px;font-size:18px;font-weight:700;padding:12px 24px;letter-spacing:1px;margin-bottom:20px;}
+  .pickup-badge{background:var(--green);border-radius:10px;font-size:22px;font-weight:700;padding:14px 28px;margin-bottom:16px;}
+  .pulse{width:48px;height:48px;border:3px solid var(--green);border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite;margin-bottom:20px;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .new-order-btn{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);cursor:pointer;font-family:var(--font-lat);font-size:14px;padding:12px 24px;margin-top:8px;}
+  .receipt-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 20px;width:100%;max-width:320px;margin-bottom:16px;text-align:left;}
+  .receipt-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid var(--border);}
+  .receipt-row:last-child{border-bottom:none;}
+  .receipt-row-label{color:var(--text-dim);}
+  .receipt-row-value{font-weight:600;}
+  .receipt-note{font-size:12px;color:var(--amber);background:rgba(212,160,23,.1);border-radius:8px;padding:10px 14px;margin-bottom:16px;line-height:1.6;max-width:320px;}
+
+  /* CONN BANNER */
+  .conn-banner{display:none;background:var(--red);color:#fff;font-size:13px;font-weight:600;padding:10px 20px;text-align:center;}
+  .conn-banner.show{display:block;}
+
+  /* CLOSED SCREEN */
+  .closed-screen{display:none;position:fixed;inset:0;background:var(--bg);z-index:500;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;text-align:center;}
+  .closed-screen.show{display:flex;}
+  .hours-table{background:var(--surface);border-radius:var(--radius);padding:16px 24px;width:100%;max-width:280px;}
+  .hours-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid var(--border);}
+  .hours-row:last-child{border-bottom:none;}
+  .hours-day{color:var(--text-dim);}
+  .hours-time{font-weight:600;color:var(--green);}
+</style>
+</head>
+<body>
+
+<div class="conn-banner" id="connBanner">⚠ Keine Verbindung — bitte WLAN prüfen</div>
+
+<div class="closed-screen" id="closedScreen">
+  <div class="fs-icon">🦋</div>
+  <div class="fs-heading">Wir sind gerade geschlossen</div>
+  <div class="fs-sub">Vorbestellungen sind während unserer Öffnungszeiten möglich.</div>
+  <div class="hours-table">
+    <div class="hours-row"><span class="hours-day">Mo – Fr</span><span class="hours-time">11:00 – 18:00</span></div>
+    <div class="hours-row"><span class="hours-day">Sa</span><span class="hours-time">12:00 – 18:00</span></div>
+    <div class="hours-row"><span class="hours-day">So</span><span class="hours-time">Geschlossen</span></div>
+  </div>
+</div>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">🦋</div>
+    <div><div class="logo-text">Butterfly Wok</div><div class="logo-sub">Freiberg am Neckar</div></div>
+  </div>
+  <button class="cart-btn" onclick="openCart()">🛒 Warenkorb <span class="cart-count" id="cartCount">0</span></button>
+</header>
+
+<div class="tabs" id="tabs"></div>
+<div id="menuList"></div>
+
+<!-- PER-ITEM OPTIONS SHEET -->
+<div class="opt-overlay" id="optOverlay" onclick="closeOptions()"></div>
+<div class="opt-sheet" id="optSheet">
+  <div class="opt-handle"></div>
+  <div class="opt-item-name" id="optName"></div>
+  <div class="opt-item-kh" id="optKh"></div>
+  <div id="optBaseSection">
+    <div class="opt-section-label">Nudeln oder Reis?</div>
+    <div class="opt-chips" id="optBaseChips">
+      <div class="opt-chip" onclick="selectBase('Nudeln')">🍜 Nudeln</div>
+      <div class="opt-chip" onclick="selectBase('Reis')">🍚 Reis</div>
+    </div>
+  </div>
+  <div id="optSauceSection">
+    <div class="opt-section-label">Sauce nach Wahl</div>
+    <div class="opt-chips" id="optSauceChips">
+      <div class="opt-chip" id="chipOhneSauce" onclick="selectSauce(this,'Ohne Sauce')" style="border-color:var(--text-dim);color:var(--text-dim)">Ohne Sauce</div>
+      <div class="opt-chip" onclick="selectSauce(this,'Süß-Sauer')">Süß-Sauer</div>
+      <div class="opt-chip" onclick="selectSauce(this,'Soja')">Soja</div>
+      <div class="opt-chip" onclick="selectSauce(this,'Erdnuss')">Erdnuss</div>
+      <div class="opt-chip" onclick="selectSauce(this,'Curry')">Curry <small style="opacity:.6">leicht scharf</small></div>
+      <div class="opt-chip" onclick="selectSauce(this,'Thai Curry')">Thai Curry <small style="opacity:.6">scharf</small></div>
+      <div class="opt-chip" onclick="selectSauce(this,'Hoisin')">Hoisin <small style="opacity:.6">sehr scharf</small></div>
+    </div>
+  </div>
+  <button class="opt-add-btn" id="optAddBtn" onclick="confirmAddToCart()" disabled>Bitte Sauce wählen</button>
+</div>
+
+<!-- CART DRAWER -->
+<div class="overlay" id="overlay" onclick="closeCart()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-handle"></div>
+  <div class="drawer-title">Ihre Bestellung</div>
+  <div id="cartItems"></div>
+  <div class="cart-total"><span>Gesamt</span><span id="cartTotal">0,00 €</span></div>
+  <div class="checkout-section" id="checkoutSection" style="display:none">
+    <label class="checkout-label">Ihr Name</label>
+    <input class="checkout-input" type="text" id="customerName" placeholder="Name für die Abholung…" maxlength="40">
+
+    <label class="checkout-label">Abholtag</label>
+    <div class="date-toggle">
+      <button class="date-btn" id="btnHeute"  onclick="setPickupDay('heute')">Heute</button>
+      <button class="date-btn" id="btnMorgen" onclick="setPickupDay('morgen')">Morgen</button>
+    </div>
+
+    <label class="checkout-label">Gewünschte Abholzeit</label>
+    <div class="time-row">
+      <select class="time-sel" id="pickupHour" onchange="syncMinutes()"></select>
+      <span class="time-colon">:</span>
+      <select class="time-sel" id="pickupMin"></select>
+    </div>
+    <div class="slot-hint" id="slotHint"></div>
+
+    <button class="submit-btn" id="submitBtn" onclick="submitOrder()">Jetzt vorbestellen</button>
+  </div>
+</div>
+
+<!-- STATUS SCREENS -->
+<div class="fullscreen" id="waitingScreen"></div>
+<div class="fullscreen" id="confirmedScreen"></div>
+<div class="fullscreen" id="rejectedScreen"></div>
+<div class="fullscreen" id="receiptScreen"></div>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwpIVLTV30r2DoE10m43vzjnn8r5_MhzvwQDH0wx9gi_T0VcqSXrPy7-Rami8nl6Oi5/exec";
+
+// ── OPENING HOURS CONFIG ──
+// [dayOfWeek(0=Sun), openHour, openMin, lastOrderHour, lastOrderMin]
+const OPENING_HOURS = [
+  [1,11,0,18,0],[2,11,0,18,0],[3,11,0,18,0],[4,11,0,18,0],[5,11,0,18,0],
+  [6,12,0,18,0],
+];
+const SLOT_STEP_MIN = 15; // customer: every 15 min
+
+function getHoursForDay(dayOfWeek) {
+  // returns [{open, close}] in minutes
+  return OPENING_HOURS.filter(([d]) => d === dayOfWeek)
+    .map(([,oh,om,ch,cm]) => ({ open: oh*60+om, close: ch*60+cm }));
+}
+
+function getAvailableHours(dayOffset) {
+  const date = new Date();
+  date.setDate(date.getDate() + dayOffset);
+  const periods = getHoursForDay(date.getDay());
+  const hours = new Set();
+  periods.forEach(({open, close}) => {
+    for (let t = open; t <= close; t += SLOT_STEP_MIN) hours.add(Math.floor(t/60));
+  });
+  return [...hours].sort((a,b) => a-b);
+}
+
+function getAvailableMinutes(dayOffset, hour) {
+  const date = new Date();
+  date.setDate(date.getDate() + dayOffset);
+  const periods = getHoursForDay(date.getDay());
+  const mins = new Set();
+  periods.forEach(({open, close}) => {
+    for (let t = open; t <= close; t += SLOT_STEP_MIN) {
+      if (Math.floor(t/60) === hour) mins.add(t%60);
+    }
+  });
+  return [...mins].sort((a,b) => a-b);
+}
+
+function isAfterLastOrder() {
+  const now   = new Date();
+  const day   = now.getDay();
+  const nowM  = now.getHours()*60 + now.getMinutes();
+  const periods = getHoursForDay(day);
+  if (periods.length === 0) return true; // closed today
+  const lastClose = Math.max(...periods.map(p => p.close));
+  return nowM >= lastClose;
+}
+
+function isDayOpen(dayOffset) {
+  const date = new Date();
+  date.setDate(date.getDate() + dayOffset);
+  return getHoursForDay(date.getDay()).length > 0;
+}
+
+function buildTimePickers(dayOffset, preferredHour) {
+  const hourSel = document.getElementById("pickupHour");
+  const minSel  = document.getElementById("pickupMin");
+  const hint    = document.getElementById("slotHint");
+  const hours   = getAvailableHours(dayOffset);
+
+  if (hours.length === 0) {
+    hourSel.innerHTML = `<option value="">—</option>`;
+    minSel.innerHTML  = `<option value="">—</option>`;
+    hint.textContent  = "Kein Service an diesem Tag.";
+    hint.style.color  = "var(--red)";
+    return;
+  }
+
+  const selHour = preferredHour && hours.includes(preferredHour) ? preferredHour : hours[0];
+  hourSel.innerHTML = hours.map(h => `<option value="${h}" ${h===selHour?"selected":""}>${String(h).padStart(2,"0")}</option>`).join("");
+  syncMinutes(dayOffset);
+
+  if (dayOffset === 1) {
+    hint.textContent = "Vorbestellung für morgen — Bestätigung erfolgt morgen früh.";
+    hint.style.color = "var(--amber)";
+  } else {
+    hint.textContent = "Wir bestätigen Ihre genaue Abholzeit in Kürze.";
+    hint.style.color = "var(--text-dim)";
+  }
+}
+
+function syncMinutes(dayOffset) {
+  dayOffset = dayOffset ?? (pickupDay === "morgen" ? 1 : 0);
+  const hourSel = document.getElementById("pickupHour");
+  const minSel  = document.getElementById("pickupMin");
+  const hour    = parseInt(hourSel.value);
+  const mins    = getAvailableMinutes(dayOffset, hour);
+  minSel.innerHTML = mins.map(m => `<option value="${m}">${String(m).padStart(2,"0")}</option>`).join("");
+}
+
+function getSelectedTime() {
+  const h = document.getElementById("pickupHour").value;
+  const m = document.getElementById("pickupMin").value;
+  if (!h || m === "") return null;
+  return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`;
+}
+
+// ── MENU ──
+// hasBase: Nudeln/Reis choice (Boxes only)
+// hasSauce: sauce picker shown (Kleinigkeiten + Boxes; NOT Gerichte — sauce is baked in)
+// sauceOptional: true = "Ohne Sauce" is valid (Kleinigkeiten dipping context)
+const MENU = [
+  {category:"Kleinigkeiten", name_de:"Hausgemachte Frühlingsrolle",   name_kh:"រូល봄ស្រស់",        price:3.50, hasBase:false, hasSauce:true,  sauceOptional:true},
+  {category:"Kleinigkeiten", name_de:"Mini-Frühlingsrollen (6 Stk.)", name_kh:"រូល봄តូច ៦គ្រាប់",  price:3.00, hasBase:false, hasSauce:true,  sauceOptional:true},
+  {category:"Kleinigkeiten", name_de:"Knuspergarnelen (6 Stk.)",      name_kh:"បង្គាចៀន ៦គ្រាប់",  price:4.50, hasBase:false, hasSauce:true,  sauceOptional:true},
+  {category:"Box Nudeln/Reis", name_de:"Gemüsebox",            name_kh:"ប្រអប់បន្លែ",    price:4.50, hasBase:true, hasSauce:true,  sauceOptional:true},
+  {category:"Box Nudeln/Reis", name_de:"Vegabox",              name_kh:"ប្រអប់វេហ្គា",   price:5.00, hasBase:true, hasSauce:true,  sauceOptional:true},
+  {category:"Box Nudeln/Reis", name_de:"Hühnchenbox",          name_kh:"ប្រអប់មាន់",     price:6.00, hasBase:true, hasSauce:true,  sauceOptional:true},
+  {category:"Box Nudeln/Reis", name_de:"Hühnchenbox knusprig", name_kh:"ប្រអប់មាន់ចៀន",  price:6.00, hasBase:true, hasSauce:true,  sauceOptional:true},
+  {category:"Box Nudeln/Reis", name_de:"Entenbox",             name_kh:"ប្រអប់ទា",       price:7.00, hasBase:true, hasSauce:true,  sauceOptional:true},
+  {category:"Box Nudeln/Reis", name_de:"Garnelenbox",          name_kh:"ប្រអប់បង្គា",    price:6.50, hasBase:true, hasSauce:true,  sauceOptional:true},
+  {category:"Gerichte", name_de:"Bami Goreng",             name_kh:"បាមី គោរ៉ែង",    price:12.00, hasBase:false, hasSauce:false, sauceOptional:false},
+  {category:"Gerichte", name_de:"Nasi Goreng",             name_kh:"ណាស៊ី គោរ៉ែង",   price:12.00, hasBase:false, hasSauce:false, sauceOptional:false},
+  {category:"Gerichte", name_de:"Pad Thai – Gemüse",       name_kh:"ផាដថៃ បន្លែ",    price:12.00, hasBase:false, hasSauce:false, sauceOptional:false},
+  {category:"Gerichte", name_de:"Pad Thai – Hühnchen",     name_kh:"ផាដថៃ មាន់",     price:13.00, hasBase:false, hasSauce:false, sauceOptional:false},
+  {category:"Gerichte", name_de:"Pad Thai – Garnelen",     name_kh:"ផាដថៃ បង្គា",    price:14.00, hasBase:false, hasSauce:false, sauceOptional:false},
+  {category:"Gerichte", name_de:"Pad Kee Mau – Gemüse",    name_kh:"ផាដគីម៉ៅ បន្លែ", price:11.00, hasBase:false, hasSauce:false, sauceOptional:false},
+  {category:"Gerichte", name_de:"Pad Kee Mau – Hühnchen",  name_kh:"ផាដគីម៉ៅ មាន់",  price:13.00, hasBase:false, hasSauce:false, sauceOptional:false},
+  {category:"Gerichte", name_de:"Pad Kee Mau – Ente",      name_kh:"ផាដគីម៉ៅ ទា",    price:15.00, hasBase:false, hasSauce:false, sauceOptional:false},
+  {category:"Gerichte", name_de:"Pad Kee Mau – Garnelen",  name_kh:"ផាដគីម៉ៅ បង្គា", price:14.00, hasBase:false, hasSauce:false, sauceOptional:false},
+  {category:"Gerichte", name_de:"Reisgericht – Gemüse",    name_kh:"បាយបន្លែ",        price:10.00, hasBase:false, hasSauce:false, sauceOptional:false},
+  {category:"Gerichte", name_de:"Reisgericht – Hühnchen",  name_kh:"បាយមាន់",         price:12.00, hasBase:false, hasSauce:false, sauceOptional:false},
+  {category:"Gerichte", name_de:"Reisgericht – Ente",      name_kh:"បាយទា",           price:14.00, hasBase:false, hasSauce:false, sauceOptional:false},
+];
+
+// Khmer sauce names for kitchen
+const SAUCE_KH = {
+  "Ohne Sauce":"គ្មានទឹកជ្រលក់",
+  "Süß-Sauer":"ជូរ-ផ្អែម","Soja":"សូយ៉ា","Erdnuss":"សណ្តែកដី",
+  "Curry":"ការី","Thai Curry":"ថៃការី","Hoisin":"ហ័រស៊ីន"
+};
+const BASE_KH = {"Nudeln":"មី","Reis":"បាយ"};
+
+// ── STATE ──
+let cart=[], activeCategory=null, pollInterval=null, pickupDay="heute";
+let pendingItem=null, pendingBase=null, pendingSauce=null, failCount=0;
+
+function markOnline(){ failCount=0; document.getElementById("connBanner").classList.remove("show"); }
+function markOffline(){ failCount++; if(failCount>=3) document.getElementById("connBanner").classList.add("show"); }
+
+// ── INIT ──
+(function init(){
+  // Opening hours guard — commented out for demo, uncomment for go-live
+  // if(isAfterLastOrder() && !isDayOpen(0)){ document.getElementById("closedScreen").classList.add("show"); return; }
+
+  // Auto-switch to morgen if today's service has ended
+  const afterClose = isAfterLastOrder();
+  const todayOpen  = isDayOpen(0);
+  const tomOpen    = isDayOpen(1);
+
+  if(afterClose && todayOpen){
+    // today's service is done — lock to morgen
+    setPickupDay("morgen", true);
+    document.getElementById("btnHeute").disabled = true;
+  } else if(!todayOpen && tomOpen){
+    setPickupDay("morgen", true);
+    document.getElementById("btnHeute").disabled = true;
+  } else {
+    setPickupDay("heute", true);
+  }
+
+  const cats = [...new Set(MENU.map(i=>i.category))];
+  activeCategory = cats[0];
+  const tabsEl = document.getElementById("tabs");
+  cats.forEach(cat=>{
+    const t=document.createElement("div");
+    t.className="tab"+(cat===activeCategory?" active":"");
+    t.textContent=cat;
+    t.onclick=()=>{activeCategory=cat;renderMenu();updateTabs();};
+    tabsEl.appendChild(t);
+  });
+  renderMenu();
+})();
+
+function updateTabs(){document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.textContent===activeCategory));}
+
+function renderMenu(){
+  const list=document.getElementById("menuList");
+  list.innerHTML="";
+  const sec=document.createElement("div");sec.className="section-title";sec.textContent=activeCategory;list.appendChild(sec);
+  MENU.filter(i=>i.category===activeCategory).forEach(item=>{
+    const el=document.createElement("div");
+    el.className="item";
+    el.style.cursor="pointer";
+    el.onclick=()=>openOptions(item); // tap anywhere on the row
+    el.innerHTML=`
+      <div class="item-info">
+        <div class="item-name-de">${item.name_de}</div>
+        <div class="item-name-kh">${item.name_kh}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="item-price">${item.price.toFixed(2).replace(".",",")} €</div>
+        <div class="add-btn" style="pointer-events:none">+</div>
+      </div>`;
+    list.appendChild(el);
+  });
+}
+
+// ── OPTIONS SHEET ──
+function openOptions(item){
+  pendingItem=item; pendingBase=null; pendingSauce=null;
+  document.getElementById("optName").textContent=item.name_de;
+  document.getElementById("optKh").textContent=item.name_kh;
+
+  // Nudeln/Reis section — Boxes only
+  document.getElementById("optBaseSection").style.display=item.hasBase?"block":"none";
+
+  // Sauce section — not shown for Gerichte
+  const sauceSec=document.getElementById("optSauceSection");
+  sauceSec.style.display=item.hasSauce?"block":"none";
+
+  // "Ohne Sauce" chip — show only when optional
+  document.getElementById("chipOhneSauce").style.display=item.sauceOptional?"inline-flex":"none";
+
+  document.querySelectorAll(".opt-chip").forEach(c=>c.classList.remove("sel-sauce","sel-base"));
+
+  // Gerichte: no sauce needed — button immediately enabled
+  if(!item.hasSauce) pendingSauce="—";
+
+  updateOptBtn();
+  document.getElementById("optOverlay").classList.add("open");
+  document.getElementById("optSheet").classList.add("open");
+}
+function closeOptions(){
+  document.getElementById("optOverlay").classList.remove("open");
+  document.getElementById("optSheet").classList.remove("open");
+}
+function selectBase(base){
+  pendingBase=base;
+  document.querySelectorAll("#optBaseChips .opt-chip").forEach(c=>c.classList.toggle("sel-base",c.textContent.trim().includes(base)));
+  updateOptBtn();
+}
+function selectSauce(el,sauce){
+  pendingSauce=sauce;
+  document.querySelectorAll("#optSauceChips .opt-chip").forEach(c=>c.classList.remove("sel-sauce"));
+  el.classList.add("sel-sauce");
+  updateOptBtn();
+}
+function updateOptBtn(){
+  const btn=document.getElementById("optAddBtn");
+  const needsBase =pendingItem && pendingItem.hasBase  && !pendingBase;
+  const needsSauce=pendingItem && pendingItem.hasSauce && !pendingSauce;
+  btn.disabled=needsBase||needsSauce;
+  if(needsBase)  btn.textContent="Bitte Nudeln oder Reis wählen";
+  else if(needsSauce) btn.textContent="Bitte Sauce wählen";
+  else btn.textContent="In den Warenkorb";
+}
+function confirmAddToCart(){
+  if(!pendingItem) return;
+  if(pendingItem.hasBase  && !pendingBase)  return;
+  if(pendingItem.hasSauce && !pendingSauce) return;
+  const sauce    = pendingSauce || "—";
+  const sauce_kh = SAUCE_KH[sauce] || sauce;
+  const base_kh  = pendingBase ? (BASE_KH[pendingBase]||pendingBase) : null;
+  const opts_de  = pendingItem.hasBase
+    ? (pendingBase+" · "+sauce)
+    : (sauce !== "—" ? sauce : "");
+  const opts_kh  = pendingItem.hasBase
+    ? (base_kh+" · "+sauce_kh)
+    : (sauce !== "—" ? sauce_kh : "");
+  const key=pendingItem.name_de+"|"+opts_de;
+  const existing=cart.find(c=>c.key===key);
+  if(existing){existing.qty++;}
+  else{cart.push({...pendingItem,qty:1,base:pendingBase,sauce:sauce,opts_de,opts_kh,key});}
+  updateCartCount();
+  closeOptions();
+}
+function updateCartCount(){document.getElementById("cartCount").textContent=cart.reduce((s,i)=>s+i.qty,0);}
+
+// ── CART ──
+function openCart(){
+  renderCart();
+  document.getElementById("overlay").classList.add("open");
+  document.getElementById("drawer").classList.add("open");
+}
+function closeCart(){
+  document.getElementById("overlay").classList.remove("open");
+  document.getElementById("drawer").classList.remove("open");
+}
+function renderCart(){
+  const el=document.getElementById("cartItems");
+  const hasItems=cart.length>0;
+  document.getElementById("checkoutSection").style.display=hasItems?"block":"none";
+  if(!hasItems){el.innerHTML='<div class="empty-cart">Noch keine Artikel hinzugefügt.</div>';document.getElementById("cartTotal").textContent="0,00 €";return;}
+  el.innerHTML=cart.map((item,idx)=>`
+    <div class="cart-item">
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name_de}</div>
+        <div class="cart-item-kh">${item.name_kh}</div>
+        <div class="cart-item-opts">${item.opts_de}</div>
+      </div>
+      <div class="qty-ctrl">
+        <button class="qty-btn" onclick="changeQty(${idx},-1)">−</button>
+        <span class="qty-num">${item.qty}</span>
+        <button class="qty-btn" onclick="changeQty(${idx},1)">+</button>
+      </div>
+      <div class="cart-item-price">${(item.price*item.qty).toFixed(2).replace(".",",")} €</div>
+    </div>`).join("");
+  const total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  document.getElementById("cartTotal").textContent=total.toFixed(2).replace(".",",")+" €";
+}
+function changeQty(idx,delta){
+  cart[idx].qty+=delta;
+  if(cart[idx].qty<=0) cart.splice(idx,1);
+  updateCartCount(); renderCart();
+}
+
+// ── DAY TOGGLE ──
+function setPickupDay(day, isInit){
+  pickupDay=day;
+  document.getElementById("btnHeute").classList.toggle("active",day==="heute");
+  document.getElementById("btnMorgen").classList.toggle("active",day==="morgen");
+  buildTimePickers(day==="morgen"?1:0);
+}
+
+// ── SUBMIT ──
+async function submitOrder(){
+  const name=document.getElementById("customerName").value.trim();
+  const nameEl=document.getElementById("customerName");
+  if(!name){nameEl.classList.add("error");nameEl.focus();return;}
+  nameEl.classList.remove("error");
+  if(cart.length===0) return;
+  const requestedPickup=getSelectedTime();
+  if(!requestedPickup){alert("Bitte Abholzeit wählen.");return;}
+  const btn=document.getElementById("submitBtn");
+  btn.disabled=true; btn.textContent="Wird gesendet…";
+  const total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const pickupDate=pickupDay==="morgen"
+    ?new Date(Date.now()+86400000).toISOString().split("T")[0]
+    :new Date().toISOString().split("T")[0];
+  const payload={
+    action:"submitOrder", customerName:name,
+    requestedPickup, pickupDate, pickupDay,
+    items:cart.map(i=>({name_de:i.name_de,name_kh:i.name_kh,qty:i.qty,price:i.price,opts_de:i.opts_de,opts_kh:i.opts_kh})),
+    sauces:[...new Set(cart.map(i=>i.sauce).filter(Boolean))],
+    total:parseFloat(total.toFixed(2))
+  };
+  try{
+    let result;
+    if(SCRIPT_URL==="YOUR_APPS_SCRIPT_WEB_APP_URL"){
+      await new Promise(r=>setTimeout(r,800));
+      result={success:true,orderId:"BW-"+String(new Date().getHours()).padStart(2,"0")+String(new Date().getMinutes()).padStart(2,"0")+"-"+Math.random().toString(36).substring(2,5).toUpperCase()};
+    } else {
+      const res=await fetch(SCRIPT_URL,{method:"POST",body:JSON.stringify(payload)});
+      markOnline(); result=await res.json();
+    }
+    if(result.success){
+      closeCart();
+      pickupDay==="morgen"?showReceipt(result.orderId,name,requestedPickup,pickupDate,total):showWaiting(result.orderId,requestedPickup);
+    } else {
+      alert("Fehler: "+result.error);
+      btn.disabled=false; btn.textContent="Jetzt vorbestellen";
+    }
+  } catch(err){
+    markOffline(); alert("Verbindungsfehler. Bitte WLAN prüfen.");
+    btn.disabled=false; btn.textContent="Jetzt vorbestellen";
+  }
+}
+
+// ── SCREENS ──
+function showWaiting(orderId,requestedPickup){
+  const s=document.getElementById("waitingScreen");
+  s.innerHTML=`<div class="pulse"></div><div class="fs-heading">Bestellung eingegangen</div>
+    <div class="fs-sub">Ihr Wunsch: <strong>${requestedPickup} Uhr</strong><br>Die Küche bestätigt in Kürze.<br>Seite bitte geöffnet lassen.</div>
+    <div class="order-badge">${orderId}</div>
+    <div style="font-size:12px;color:var(--text-dim)">Wird automatisch aktualisiert…</div>`;
+  s.classList.add("show");
+  if(SCRIPT_URL==="YOUR_APPS_SCRIPT_WEB_APP_URL"){setTimeout(()=>showConfirmed(orderId,requestedPickup),4000);return;}
+  pollInterval=setInterval(async()=>{
+    try{
+      const res=await fetch(`${SCRIPT_URL}?action=pollOrder&orderId=${orderId}`);
+      markOnline(); const data=await res.json();
+      if(data.found&&data.status==="CONFIRMED"){clearInterval(pollInterval);showConfirmed(orderId,data.pickupTime);}
+      if(data.found&&data.status==="REJECTED"){clearInterval(pollInterval);showRejected(orderId,data.rejectReason);}
+    }catch(_){markOffline();}
+  },8000);
+}
+function showConfirmed(orderId,pickupTime){
+  document.getElementById("waitingScreen").classList.remove("show");
+  const s=document.getElementById("confirmedScreen");
+  s.innerHTML=`<div class="fs-icon">✅</div><div class="fs-heading">Bestätigt!</div>
+    <div class="fs-sub">Ihre Bestellung ist in Vorbereitung.</div>
+    <div class="pickup-badge">Abholung: ${pickupTime} Uhr</div>
+    <div class="order-badge">${orderId}</div>
+    <button class="new-order-btn" onclick="resetApp()">Neue Bestellung</button>`;
+  s.classList.add("show");
+}
+function showRejected(orderId,reason){
+  document.getElementById("waitingScreen").classList.remove("show");
+  const s=document.getElementById("rejectedScreen");
+  s.innerHTML=`<div class="fs-icon">❌</div><div class="fs-heading">Leider nicht möglich</div>
+    <div class="fs-sub">${reason||"Bitte rufen Sie uns an oder versuchen Sie es zu einem anderen Zeitpunkt."}</div>
+    <div class="order-badge">${orderId}</div>
+    <button class="new-order-btn" onclick="resetApp()">Neue Bestellung</button>`;
+  s.classList.add("show");
+}
+function showReceipt(orderId,name,pickupTime,pickupDate,total){
+  const d=new Date(pickupDate+"T12:00:00");
+  const dateStr=d.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
+  const s=document.getElementById("receiptScreen");
+  s.innerHTML=`<div class="fs-icon">📋</div><div class="fs-heading">Vorbestellung gespeichert</div>
+    <div class="fs-sub">Die Küche bestätigt morgen früh.</div>
+    <div class="receipt-card">
+      <div class="receipt-row"><span class="receipt-row-label">Name</span><span class="receipt-row-value">${name}</span></div>
+      <div class="receipt-row"><span class="receipt-row-label">Tag</span><span class="receipt-row-value">${dateStr}</span></div>
+      <div class="receipt-row"><span class="receipt-row-label">Wunschzeit</span><span class="receipt-row-value">${pickupTime} Uhr</span></div>
+      <div class="receipt-row"><span class="receipt-row-label">Gesamt</span><span class="receipt-row-value">${total.toFixed(2).replace(".",",")} €</span></div>
+      <div class="receipt-row"><span class="receipt-row-label">Bestellnr.</span><span class="receipt-row-value">${orderId}</span></div>
+    </div>
+    <div class="receipt-note">⏰ Keine automatische Bestätigung heute Nacht.<br>Abholzeit wird morgen von der Küche festgelegt.</div>
+    <button class="new-order-btn" onclick="resetApp()">Neue Bestellung</button>`;
+  s.classList.add("show");
+}
+function resetApp(){
+  cart=[];pickupDay="heute";
+  if(pollInterval) clearInterval(pollInterval);
+  document.getElementById("customerName").value="";
+  document.getElementById("customerName").classList.remove("error");
+  updateCartCount();
+  ["waitingScreen","confirmedScreen","rejectedScreen","receiptScreen"].forEach(id=>document.getElementById(id).classList.remove("show"));
+  document.getElementById("submitBtn").disabled=false;
+  document.getElementById("submitBtn").textContent="Jetzt vorbestellen";
+  // re-check auto-day after reset
+  if(isAfterLastOrder()){setPickupDay("morgen");document.getElementById("btnHeute").disabled=true;}
+  else setPickupDay("heute");
+}
+</script>
+</body>
+</html>
